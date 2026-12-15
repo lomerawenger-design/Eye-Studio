@@ -4,7 +4,7 @@
 
 **Standalone local LLM desktop studio powered by `llama.cpp` — zero LM Studio dependency, zero npm dependencies.**
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-lightgrey.svg)](LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933.svg)](https://nodejs.org/)
 [![Engine](https://img.shields.io/badge/Engine-llama.cpp%20CUDA%20%2F%20Vulkan%20%2F%20CPU-black.svg)](https://github.com/ggml-org/llama.cpp)
 [![Dependencies](https://img.shields.io/badge/npm%20dependencies-0-brightgreen.svg)](package.json)
@@ -108,4 +108,10 @@ eye-studio/
 
 ## License
 
-Released under the [MIT License](LICENSE).
+Copyright (c) 2026 **lomerawenger-design** — [Eye Studio](https://github.com/lomerawenger-design/Eye-Studio)
+
+Licensed under **[Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)](LICENSE)**:
+- **Modding & Forks Welcome:** You are free to modify, customize, and share your own forks/mods for the community.
+- **Attribution Required:** You must credit `lomerawenger-design` and link back to the original repository.
+- **Non-Commercial Only:** Commercial use, resale, or monetization without explicit permission from the author is prohibited.
+- **ShareAlike:** Any distributed modifications must remain open under the same `CC BY-NC-SA 4.0` license.

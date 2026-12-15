@@ -20,4 +20,5 @@ if not exist "%~dp0engine\llama-server.exe" (
     )
 )
 
-wscript.exe "%~dp0launch.vbs"
+start "" wscript.exe "%~dp0launch.vbs"
+exit /b 0
