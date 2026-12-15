@@ -1,0 +1,26 @@
+{
+  "name": "eye-studio",
+  "version": "1.0.0",
+  "description": "Standalone desktop local LLM studio powered by llama.cpp with an interactive ASCII Eye, Hugging Face GGUF Model Store, Auto-Tools MCP router, live in-chat HTML/Python/.bat/.exe runner, and OpenAI-compatible local API server. Zero npm dependencies.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "install-engine": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install-engine.ps1"
+  },
+  "keywords": [
+    "llm",
+    "llama-cpp",
+    "gguf",
+    "local-ai",
+    "mcp",
+    "openai-api",
+    "vision",
+    "ascii",
+    "desktop-app",
+    "self-hosted"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

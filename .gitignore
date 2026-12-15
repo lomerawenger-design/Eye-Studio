@@ -1,0 +1,28 @@
+# Runtime user data, chats, personal MCP configs, generated media & workspace artifacts
+data/
+browser-profile/
+tg-scripts/
+
+# Heavy local binaries & GGUF models (downloaded via scripts/install-engine.ps1 and the built-in Model Store)
+engine/
+models/
+*.gguf
+*.bin
+*.safetensors
+*.ckpt
+
+# Personal machine-specific launchers
+launch-qwen3.6-coding.vbs
+
+# Logs, temp files, Python caches & OS metadata
+*.log
+*.part
+*.tmp
+__pycache__/
+*.pyc
+.venv/
+.env
+.env.*
+.DS_Store
+Thumbs.db
+desktop.ini

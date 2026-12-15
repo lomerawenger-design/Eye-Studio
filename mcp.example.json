@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "code-studio": {
+      "command": "python",
+      "args": ["-u", "./mcp/code_studio_mcp.py"],
+      "env": {
+        "PYTHONUTF8": "1"
+      }
+    },
+    "web-search": {
+      "command": "python",
+      "args": ["-u", "./mcp/web_search_mcp.py"],
+      "env": {
+        "PYTHONUTF8": "1"
+      }
+    }
+  }
+}
