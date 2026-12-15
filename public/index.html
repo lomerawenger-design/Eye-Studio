@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EYE STUDIO — Standalone Local LLM</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Bespoke Monochrome Vector Icon Sprite (Eye Studio Design System) -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+    <defs>
+      <symbol id="ico-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M2.2 12s3.6-6.5 9.8-6.5S21.8 12 21.8 12s-3.6 6.5-9.8 6.5S2.2 12 2.2 12Z"/>
+        <circle cx="12" cy="12" r="3.2"/>
+        <circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/>
+      </symbol>
+      <symbol id="ico-wrench" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z"/>
+      </symbol>
+      <symbol id="ico-brain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9.5 4.5a3.5 3.5 0 0 0-3.4 2.7A3.2 3.2 0 0 0 4 10.2a3.3 3.3 0 0 0 1.2 2.5A3.4 3.4 0 0 0 6.5 18a3.2 3.2 0 0 0 3 1.5h1V4.5h-1Z"/>
+        <path d="M14.5 4.5a3.5 3.5 0 0 1 3.4 2.7 3.2 3.2 0 0 1 2.1 3 3.3 3.3 0 0 1-1.2 2.5 3.4 3.4 0 0 1-1.3 5.3 3.2 3.2 0 0 1-3 1.5h-1V4.5h1Z"/>
+        <path d="M12 4.5v15"/>
+      </symbol>
+      <symbol id="ico-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M13 2 4.5 13.5H12L11 22l8.5-11.5H12L13 2Z"/>
+      </symbol>
+      <symbol id="ico-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3"/>
+        <path d="M2 14h4M10 8h4M18 16h4"/>
+      </symbol>
+      <symbol id="ico-plane" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21.5 3.5 2.8 10.6a.7.7 0 0 0 .06 1.32l5.2 1.6 1.9 5.5a.7.7 0 0 0 1.22.22l2.9-3.4 4.7 3.4a.8.8 0 0 0 1.25-.48L22.3 4.4a.7.7 0 0 0-.8-.9Z"/>
+        <path d="m8.1 13.5 9.8-6.4"/>
+      </symbol>
+      <symbol id="ico-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="16" rx="2.5"/>
+        <circle cx="8.5" cy="9.2" r="1.4"/>
+        <path d="m21 15.5-4.6-4.6a1.5 1.5 0 0 0-2.1 0L6 19"/>
+      </symbol>
+      <symbol id="ico-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m12 3 8.5 4.8v8.4L12 21l-8.5-4.8V7.8L12 3Z"/>
+        <path d="M12 12.2 20.5 7.8M12 12.2 3.5 7.8M12 12.2V21"/>
+      </symbol>
+      <symbol id="ico-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/>
+      </symbol>
+      <symbol id="ico-flame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3c.3 3.2-2.2 5-3.4 7.1A5.8 5.8 0 0 0 12 20.5a6.2 6.2 0 0 0 6.2-6.2c0-3.5-2.1-6.2-3.7-7.8.2 1.8-.8 3-1.9 3.2.5-2.1.7-4.4-.6-6.7Z"/>
+      </symbol>
+      <symbol id="ico-drive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="16" rx="2.5"/>
+        <path d="M3 14h18"/>
+        <circle cx="7.5" cy="17" r="1" fill="currentColor" stroke="none"/>
+        <circle cx="11" cy="17" r="1" fill="currentColor" stroke="none"/>
+      </symbol>
+      <symbol id="ico-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="16" rx="2.5"/>
+        <path d="m7.5 10 3 2.5-3 2.5M12.5 15h4"/>
+      </symbol>
+      <symbol id="ico-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M3 12h18M12 3a13.5 13.5 0 0 1 0 18M12 3a13.5 13.5 0 0 0 0 18"/>
+      </symbol>
+      <symbol id="ico-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 6.5A2.5 2.5 0 0 1 5.5 4H9l2 2.5h7.5A2.5 2.5 0 0 1 21 9v8.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5v-11Z"/>
+      </symbol>
+      <symbol id="ico-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 7h16M9 7V4.8c0-.4.4-.8.8-.8h4.4c.4 0 .8.4.8.8V7"/>
+        <path d="M6.5 7 7.4 19a2 2 0 0 0 2 1.8h5.2a2 2 0 0 0 2-1.8L17.5 7"/>
+      </symbol>
+      <symbol id="ico-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="9" y="9" width="11" height="11" rx="2"/>
+        <path d="M5 15H4a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 4 3h9a1.5 1.5 0 0 1 1.5 1.5V6"/>
+      </symbol>
+      <symbol id="ico-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 4v11m0 0-4.2-4.2M12 15l4.2-4.2M4 19.5h16"/>
+      </symbol>
+      <symbol id="ico-play" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M7.5 5.4a1 1 0 0 1 1.5-.86l10.2 6.6a1 1 0 0 1 0 1.72l-10.2 6.6A1 1 0 0 1 7.5 18.6V5.4Z"/>
+      </symbol>
+      <symbol id="ico-stop" viewBox="0 0 24 24" fill="currentColor">
+        <rect x="6" y="6" width="12" height="12" rx="2"/>
+      </symbol>
+      <symbol id="ico-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08A1.65 1.65 0 0 0 10 3.09V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+      </symbol>
+      <symbol id="ico-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20.5 12a8.5 8.5 0 1 1-2.4-5.9L20.5 8.5"/>
+        <path d="M20.5 3.5v5h-5"/>
+      </symbol>
+      <symbol id="ico-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="7"/>
+        <path d="m20 20-3.8-3.8"/>
+      </symbol>
+      <symbol id="ico-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 3.5h8.2L19 8.3V19a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19V5A1.5 1.5 0 0 1 6.5 3.5Z"/>
+        <path d="M14 3.5v5h5"/>
+      </symbol>
+    </defs>
+  </svg>
+  <!-- Full-screen interactive ASCII Eye background -->
+  <canvas id="eye-canvas" aria-hidden="true"></canvas>
+  <div class="bg-vignette" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Top Header Bar -->
+    <header class="topbar glass">
+      <div class="topbar-left">
+        <button id="btn-toggle-sidebar" class="icon-btn" title="Список чатов">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+        <div class="brand">
+          <svg class="ui-ico brand-ico"><use href="#ico-eye"/></svg>
+          <span class="brand-name">EYE STUDIO</span>
+        </div>
+
+        <div class="nav-tabs" role="tablist">
+          <button id="tab-chat" class="nav-tab active" role="tab">Чат</button>
+          <button id="tab-store" class="nav-tab" role="tab">
+            Магазин
+            <span class="store-tab-badge hidden" id="store-dl-badge">↓ 0%</span>
+          </button>
+          <button id="tab-server" class="nav-tab" role="tab">
+            <span class="tab-dot" id="api-tab-dot"></span>
+            Сервер
+          </button>
+        </div>
+
+        <div class="server-pill" id="server-pill" title="Состояние встроенного CUDA движка llama.cpp">
+          <span class="dot" id="server-dot"></span>
+          <span id="server-status-text">Готов</span>
+        </div>
+
+        <div class="model-picker">
+          <select id="model-select" title="Выбор локальной GGUF-модели">
+            <option value="">Поиск GGUF-моделей...</option>
+          </select>
+          <button id="btn-quick-load" class="pill-btn accent" title="Загрузить выбранную GGUF-модель прямо в GPU">
+            <svg class="ui-ico sm"><use href="#ico-play"/></svg><span>Загрузить</span>
+          </button>
+          <button id="btn-quick-unload" class="pill-btn danger-pill hidden" title="Выгрузить модель и освободить всю VRAM">
+            <svg class="ui-ico sm"><use href="#ico-stop"/></svg><span>Выгрузить</span>
+          </button>
+          <button id="btn-refresh-models" class="icon-btn small" title="Пересканировать папки с моделями">
+            <svg class="ui-ico"><use href="#ico-refresh"/></svg>
+          </button>
+        </div>
+
+        <!-- Auto-detected Model Capability Badges -->
+        <div class="cap-pills" id="model-caps" title="Автоопределение умений выбранной модели из GGUF">
+          <span class="cap-pill" id="cap-tools" title="Вызов инструментов (Function Calling)"><svg class="ui-ico sm"><use href="#ico-wrench"/></svg></span>
+          <span class="cap-pill" id="cap-vision" title="Зрение (Vision / mmproj)"><svg class="ui-ico sm"><use href="#ico-eye"/></svg></span>
+          <span class="cap-pill" id="cap-thinking" title="Мышление (Reasoning / <think>)"><svg class="ui-ico sm"><use href="#ico-brain"/></svg></span>
+        </div>
+      </div>
+
+      <!-- Live Telemetry Strip: tok/s, TTFT, Context Usage, Live GPU VRAM -->
+      <div class="topbar-telemetry">
+        <div class="stat-chip" title="Скорость генерации (токенов в секунду)">
+          <span class="stat-label">Скорость</span>
+          <span class="stat-val" id="stat-tps">— tok/s</span>
+        </div>
+        <div class="stat-chip" title="Время до первого токена (Time To First Token)">
+          <span class="stat-label">TTFT</span>
+          <span class="stat-val" id="stat-ttft">—</span>
+        </div>
+        <div class="stat-chip ctx-chip" title="Заполнение контекстного окна модели">
+          <div class="ctx-top">
+            <span class="stat-label">Контекст</span>
+            <span class="stat-val" id="stat-ctx-text">0 / 16 384 (0%)</span>
+          </div>
+          <div class="ctx-bar">
+            <div class="ctx-bar-fill" id="stat-ctx-bar" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="stat-chip gpu-chip" id="gpu-chip" title="Живая загрузка видеопамяти GPU">
+          <div class="ctx-top">
+            <span class="stat-label" id="stat-gpu-name">VRAM</span>
+            <span class="stat-val" id="stat-gpu-text">—</span>
+          </div>
+          <div class="ctx-bar">
+            <div class="ctx-bar-fill" id="stat-gpu-bar" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button id="btn-tools-popover" class="pill-btn" title="Инструменты MCP и авто-подбор">
+          <svg class="ui-ico sm"><use href="#ico-wrench"/></svg>
+          <span id="tools-count-badge">Авто</span>
+        </button>
+        <button id="btn-eye-popover" class="pill-btn" title="Настройки ASCII-глаза">
+          <svg class="ui-ico sm"><use href="#ico-eye"/></svg>
+          <span>Глаз</span>
+        </button>
+        <button id="btn-toggle-settings" class="pill-btn" title="Параметры генерации, контекст и пресеты">
+          <svg class="ui-ico sm"><use href="#ico-sliders"/></svg>
+          <span>Параметры</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Live Model Loading Progress Bar Strip -->
+    <div id="load-banner" class="load-banner glass hidden">
+      <div class="load-banner-top">
+        <div class="load-banner-info">
+          <span class="dot loading"></span>
+          <strong id="load-banner-model">Загрузка модели...</strong>
+          <span id="load-banner-stage" class="load-banner-stage">Инициализация CUDA...</span>
+        </div>
+        <div class="load-banner-right">
+          <span id="load-banner-pct" class="val-badge">0%</span>
+          <span id="load-banner-time" class="sub-label">0.0с</span>
+          <button id="btn-cancel-load" class="pill-btn danger-pill small-pad">Отменить</button>
+        </div>
+      </div>
+      <div class="load-progress-track">
+        <div id="load-progress-fill" class="load-progress-fill" style="width: 5%"></div>
+      </div>
+      <div id="load-banner-log" class="load-banner-log"></div>
+    </div>
+
+    <!-- User MCP Tools Popover (from mcp.json) -->
+    <div id="tools-popover" class="popover tools-popover glass hidden">
+      <div class="field-row">
+        <div class="popover-title ico-title"><svg class="ui-ico"><use href="#ico-wrench"/></svg><span>MCP-инструменты</span></div>
+        <label class="switch-inline">
+          <input type="checkbox" id="tools-master-toggle" checked />
+          <span>Вкл</span>
+        </label>
+      </div>
+      <div class="field-row auto-tools-row">
+        <label class="switch-inline" title="Автоматически подбирает только нужные группы инструментов под твой промпт (экономит тысячи токенов контекста!)">
+          <input type="checkbox" id="tools-auto-toggle" checked />
+          <svg class="ui-ico sm"><use href="#ico-bolt"/></svg><span>Авто-подбор по промпту</span>
+        </label>
+        <span id="tools-auto-active" class="auto-tools-pill">Авто</span>
+      </div>
+      <div class="tools-hint" id="tools-compat-hint">Загружаются из твоего mcp.json.</div>
+      <div id="tools-list" class="tools-list"></div>
+      <button id="btn-reload-mcp" class="full-btn subtle ico-btn-center"><svg class="ui-ico sm"><use href="#ico-refresh"/></svg><span>Переподключить MCP</span></button>
+    </div>
+
+    <!-- Eye Appearance Popover -->
+    <div id="eye-popover" class="popover glass hidden">
+      <div class="popover-title">Настройка ASCII-глаза</div>
+      <div class="field-group">
+        <label>Цвет глаза</label>
+        <div class="color-swatches" id="eye-swatches">
+          <button class="swatch active" data-color="#DCE8F2" style="--sw:#DCE8F2" title="Серебристо-белый"></button>
+          <button class="swatch" data-color="#3DFF8B" style="--sw:#3DFF8B" title="Матрица (зелёный)"></button>
+          <button class="swatch" data-color="#FF3355" style="--sw:#FF3355" title="Алый (красный)"></button>
+          <button class="swatch" data-color="#00E5FF" style="--sw:#00E5FF" title="Кибер-циан"></button>
+          <button class="swatch" data-color="#FFB020" style="--sw:#FFB020" title="Янтарный CRT"></button>
+          <label class="swatch custom-swatch" title="Любой свой цвет">
+            <input type="color" id="eye-custom-color" value="#DCE8F2" />
+            <span>+</span>
+          </label>
+        </div>
+      </div>
+      <div class="field-group">
+        <div class="field-row">
+          <label for="eye-opacity">Яркость фона</label>
+          <span id="eye-opacity-val">68%</span>
+        </div>
+        <input type="range" id="eye-opacity" min="15" max="100" value="68" />
+      </div>
+      <div class="field-group">
+        <div class="field-row">
+          <label for="eye-scale">Размер глаза</label>
+          <span id="eye-scale-val">100%</span>
+        </div>
+        <input type="range" id="eye-scale" min="60" max="145" value="100" />
+      </div>
+      <div class="field-group">
+        <div class="field-row">
+          <label for="eye-density">Детализация ASCII</label>
+          <span id="eye-density-val">Средняя</span>
+        </div>
+        <input type="range" id="eye-density" min="1" max="3" step="1" value="2" />
+      </div>
+      <div class="field-row toggle-row">
+        <label for="eye-track">Следить за курсором</label>
+        <input type="checkbox" id="eye-track" checked />
+      </div>
+      <div class="field-group">
+        <div class="field-row">
+          <label for="afk-timeout">Режим AFK (всматривание)</label>
+          <span id="afk-timeout-val">20 сек</span>
+        </div>
+        <select id="afk-timeout">
+          <option value="0">Выкл</option>
+          <option value="10">Через 10 сек</option>
+          <option value="20" selected>Через 20 сек</option>
+          <option value="45">Через 45 сек</option>
+          <option value="90">Через 90 сек</option>
+        </select>
+      </div>
+      <div class="field-row gap">
+        <button id="btn-blink-now" class="full-btn subtle">Моргнуть</button>
+        <button id="btn-afk-now" class="full-btn accent" title="Клавиша F9">AFK сейчас</button>
+      </div>
+    </div>
+
+    <!-- Main 3-column Body -->
+    <div class="workspace">
+      <!-- Left Sidebar: Chats & Loaded Models -->
+      <aside id="sidebar" class="sidebar glass">
+        <div class="sidebar-top">
+          <button id="btn-new-chat" class="full-btn primary">+ Новый чат</button>
+          <input type="text" id="chat-search" class="search-input" placeholder="Поиск по чатам..." />
+        </div>
+        <div id="chat-list" class="chat-list"></div>
+
+        <!-- Bottom-Left TG Python Scripts Quick Launcher -->
+        <div class="tg-dock" id="tg-dock">
+          <div class="tg-dock-header">
+            <div class="tg-title">
+              <svg class="ui-ico sm tg-icon"><use href="#ico-plane"/></svg>
+              <span>TG Скрипты</span>
+            </div>
+            <div class="tg-header-actions">
+              <button id="btn-tg-config" class="mini-icon-btn" title="Настроить папки со скриптами"><svg class="ui-ico xs"><use href="#ico-gear"/></svg></button>
+              <button id="btn-tg-refresh" class="mini-icon-btn" title="Обновить список .py"><svg class="ui-ico xs"><use href="#ico-refresh"/></svg></button>
+            </div>
+          </div>
+
+          <div id="tg-dir-panel" class="tg-dir-panel hidden">
+            <div id="tg-dirs-list" class="dirs-list"></div>
+            <div class="field-row gap" style="margin-top:6px;">
+              <input type="text" id="new-tg-dir" placeholder="Путь к папке с .py" />
+              <button id="btn-add-tg-dir" class="pill-btn small-pad">+</button>
+            </div>
+          </div>
+
+          <div id="tg-scripts-list" class="tg-scripts-list">
+            <div class="tg-empty">Поиск .py скриптов...</div>
+          </div>
+        </div>
+
+        <div class="sidebar-footer">
+          <div class="gen-storage-box" id="gen-storage-box" title="Сгенерированные изображения на диске (data/generated)">
+            <div class="loaded-header">
+              <span class="ico-inline"><svg class="ui-ico xs"><use href="#ico-image"/></svg><span>Генерации</span></span>
+              <button id="btn-clear-generated" class="link-btn danger" title="Удалить все сгенерированные изображения с диска">Очистить</button>
+            </div>
+            <div id="gen-storage-info" class="loaded-info">0 шт · 0 МБ</div>
+          </div>
+          <div class="loaded-box">
+            <div class="loaded-header">
+              <span>Модель в памяти</span>
+              <button id="btn-unload-all" class="link-btn danger" title="Выгрузить все модели из VRAM">Выгрузить</button>
+            </div>
+            <div id="loaded-model-info" class="loaded-info">Не загружена</div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Center Chat Stage -->
+      <main id="chat-stage" class="chat-stage">
+        <div id="messages" class="messages">
+          <!-- Empty hero floats gently without blocking the eye -->
+          <div id="empty-state" class="empty-state">
+            <div class="empty-spacer"></div>
+            <div class="empty-card glass">
+              <div class="empty-title">EYE STUDIO</div>
+              <div class="empty-sub" id="empty-sub">Автономная локальная LLM-студия на базе llama.cpp CUDA — модели, инструменты, генерация и код прямо на твоём ПК.</div>
+              <div class="quick-actions">
+                <button class="chip-btn" data-prompt="Привет! Кратко расскажи о себе и проверь, как быстро ты отвечаешь.">Проверить скорость</button>
+                <button class="chip-btn" data-prompt="Напиши чистый Python-скрипт для мониторинга загрузки CPU и GPU.">Тест кода</button>
+                <button class="chip-btn" data-prompt="Объясни простыми словами, как работает контекстное окно в LLM.">Про контекст</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Composer -->
+        <div class="composer-wrap">
+          <div id="attachment-strip" class="attachment-strip hidden"></div>
+          <div class="composer glass">
+            <label class="icon-btn attach-btn" title="Прикрепить картинку (также работает Ctrl+V и перетаскивание)">
+              <input type="file" id="image-input" accept="image/*" multiple hidden />
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+            </label>
+            <textarea id="prompt-input" rows="1" placeholder="Напиши сообщение или вставь картинку через Ctrl+V... (Enter — отправить, Shift+Enter — новая строка)"></textarea>
+            <div class="composer-meta">
+              <span id="draft-tokens" class="draft-tokens" title="Примерно токенов в черновике">~0 tok</span>
+              <button id="btn-send" class="send-btn" title="Отправить">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4 20-7Z"/></svg>
+              </button>
+              <button id="btn-stop" class="stop-btn hidden" title="Остановить генерацию">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Center Model Store View (Hugging Face GGUF Marketplace) -->
+      <section id="store-stage" class="store-stage hidden">
+        <div class="store-wrap">
+          <div class="store-hero glass">
+            <div class="store-hero-top">
+              <div>
+                <div class="store-title">Магазин моделей (Hugging Face GGUF)</div>
+                <div class="store-sub">Ищи, проверяй совместимость с твоей GPU и скачивай локальные GGUF-модели в один клик прямо в Eye Studio.</div>
+              </div>
+              <div class="store-gpu-pill" id="store-gpu-pill">GPU: определение...</div>
+            </div>
+
+            <div class="store-search-row">
+              <div class="store-search-box">
+                <svg class="ui-ico store-search-ico"><use href="#ico-search"/></svg>
+                <input type="text" id="store-search-input" placeholder="Поиск моделей на Hugging Face (например: Qwen3, Gemma 4, DeepSeek, Llama 3.3, Coder)..." />
+                <button id="btn-store-search" class="pill-btn accent">Найти</button>
+              </div>
+              <select id="store-sort-select" class="store-sort" title="Сортировка">
+                <option value="downloads" selected>По скачиваниям</option>
+                <option value="likes">По лайкам</option>
+                <option value="lastModified">Свежие</option>
+              </select>
+            </div>
+
+            <div class="store-cats" id="store-cats">
+              <button class="store-cat active" data-cat="featured"><svg class="ui-ico xs"><use href="#ico-flame"/></svg><span>Популярные</span></button>
+              <button class="store-cat" data-cat="coding"><svg class="ui-ico xs"><use href="#ico-code"/></svg><span>Кодинг</span></button>
+              <button class="store-cat" data-cat="vision"><svg class="ui-ico xs"><use href="#ico-eye"/></svg><span>Vision</span></button>
+              <button class="store-cat" data-cat="thinking"><svg class="ui-ico xs"><use href="#ico-brain"/></svg><span>Мышление</span></button>
+              <button class="store-cat" data-cat="small"><svg class="ui-ico xs"><use href="#ico-bolt"/></svg><span>Лёгкие (≤4B)</span></button>
+              <button class="store-cat" data-cat="installed"><svg class="ui-ico xs"><use href="#ico-drive"/></svg><span>Установленные</span></button>
+            </div>
+          </div>
+
+          <!-- Active Downloads Strip -->
+          <div id="store-downloads-box" class="store-downloads glass hidden">
+            <div class="store-dl-head">
+              <span class="ico-inline"><svg class="ui-ico sm"><use href="#ico-download"/></svg><span>Активные загрузки</span></span>
+              <span class="sub-label" id="store-dl-dir">./models</span>
+            </div>
+            <div id="store-downloads-list" class="store-dl-list"></div>
+          </div>
+
+          <!-- Results Grid -->
+          <div id="store-grid" class="store-grid">
+            <div class="store-empty glass">Нажми «Магазин» или введи запрос — загрузим каталог GGUF с Hugging Face...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Center Server Tab View (Local OpenAI API Server) -->
+      <section id="server-stage" class="server-stage hidden">
+        <div class="server-grid">
+          <div class="server-card glass">
+            <div class="srv-head">
+              <div>
+                <div class="srv-title">Локальный API-сервер (OpenAI / LM Studio совместимый)</div>
+                <div class="srv-sub">Подключай Telegram-ботов, Python-скрипты, Cursor и любые клиенты к локальной GPU без LM Studio.</div>
+              </div>
+              <div class="srv-controls">
+                <span class="srv-badge" id="api-srv-badge">ОСТАНОВЛЕН</span>
+                <button id="btn-api-toggle" class="pill-btn accent srv-toggle-btn">▶ Запустить сервер</button>
+              </div>
+            </div>
+
+            <div class="srv-settings-row">
+              <div class="srv-field">
+                <label for="api-port">Порт</label>
+                <input type="number" id="api-port" min="1024" max="65535" value="1234" />
+              </div>
+              <div class="srv-field">
+                <label for="api-host">Сеть</label>
+                <select id="api-host">
+                  <option value="127.0.0.1">Только этот ПК (127.0.0.1)</option>
+                  <option value="0.0.0.0">Локальная сеть (0.0.0.0)</option>
+                </select>
+              </div>
+              <label class="srv-check">
+                <input type="checkbox" id="api-cors" checked />
+                <span>Разрешить CORS</span>
+              </label>
+              <label class="srv-check">
+                <input type="checkbox" id="api-jit" checked />
+                <span>Автозагрузка модели (JIT)</span>
+              </label>
+            </div>
+
+            <div class="srv-endpoints">
+              <div class="ep-row">
+                <span class="ep-label">Base URL</span>
+                <code id="api-base-url">http://127.0.0.1:1234/v1</code>
+                <button class="mini-pill" id="btn-copy-baseurl">Копировать</button>
+              </div>
+              <div class="ep-row">
+                <span class="ep-label">Chat API</span>
+                <code id="api-chat-url">http://127.0.0.1:1234/v1/chat/completions</code>
+                <button class="mini-pill" id="btn-copy-python">Python пример</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Engine & Token Monitor Card -->
+          <div class="server-card glass live-engine-card">
+            <div class="live-eng-head">
+              <div class="live-eng-model">
+                <span class="dot" id="srv-model-dot"></span>
+                <div>
+                  <div class="live-eng-label">Подключённая модель</div>
+                  <div class="live-eng-name" id="srv-model-name">Модель не загружена</div>
+                </div>
+              </div>
+              <span class="srv-badge" id="srv-gen-badge">ПРОСТОЙ</span>
+            </div>
+            <div class="live-metrics-grid">
+              <div class="live-metric-box">
+                <span class="stat-label">Выбито токенов</span>
+                <span class="live-metric-val" id="srv-live-tokens">0 tok</span>
+              </div>
+              <div class="live-metric-box">
+                <span class="stat-label">Скорость</span>
+                <span class="live-metric-val" id="srv-live-tps">— tok/s</span>
+              </div>
+              <div class="live-metric-box">
+                <span class="stat-label">Контекст слота</span>
+                <span class="live-metric-val" id="srv-live-ctx">0 / 0</span>
+              </div>
+              <div class="live-metric-box">
+                <span class="stat-label">GPU / VRAM</span>
+                <span class="live-metric-val" id="srv-live-gpu">—</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="server-card glass server-logs-card">
+            <div class="srv-logs-head">
+              <div class="field-row gap">
+                <div class="nav-tabs">
+                  <button id="srv-log-tab-api" class="nav-tab active" style="padding:3px 9px;font-size:11.5px;">Запросы API (<span id="api-req-count">0</span>)</button>
+                  <button id="srv-log-tab-eng" class="nav-tab" style="padding:3px 9px;font-size:11.5px;">Движок (токены)</button>
+                </div>
+              </div>
+              <button id="btn-clear-api-logs" class="link-btn">Очистить</button>
+            </div>
+            <div id="api-logs-box" class="logs-box">
+              <div class="log-line dim">Нажми «Запустить сервер», чтобы открыть OpenAI-совместимый API на порту 1234.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Drawer: Presets, Context, System Prompt, Sampling -->
+      <aside id="settings-drawer" class="settings-drawer glass">
+        <div class="drawer-header">
+          <span>Параметры и контекст</span>
+          <button id="btn-close-settings" class="icon-btn small" title="Закрыть">✕</button>
+        </div>
+
+        <div class="drawer-body">
+          <div class="section">
+            <div class="field-row toggle-row">
+              <label for="auto-opt-toggle" class="sec-label ico-inline"><svg class="ui-ico xs"><use href="#ico-bolt"/></svg><span>Авто-настройки под модель</span></label>
+              <input type="checkbox" id="auto-opt-toggle" checked />
+            </div>
+            <div id="auto-opt-badge" class="load-status" style="color:var(--accent);">Оптимальный профиль подбирается автоматически</div>
+          </div>
+
+          <div class="section">
+            <label class="sec-label">Пресеты</label>
+            <select id="preset-select">
+              <option value="">— Выбрать пресет —</option>
+            </select>
+          </div>
+
+          <div class="section">
+            <label class="sec-label">Системный промпт</label>
+            <textarea id="system-prompt" rows="4" placeholder="Например: Отвечай на русском языке, кратко и по делу."></textarea>
+          </div>
+
+          <div class="section">
+            <div class="field-row">
+              <label class="sec-label">Контекстное окно (токены)</label>
+              <span class="val-badge" id="ctx-limit-badge">16 384</span>
+            </div>
+            <div class="ctx-presets">
+              <button class="mini-pill" data-ctx="4096">4K</button>
+              <button class="mini-pill" data-ctx="8192">8K</button>
+              <button class="mini-pill" data-ctx="16384">16K</button>
+              <button class="mini-pill" data-ctx="32768">32K</button>
+              <button class="mini-pill" data-ctx="65536">64K</button>
+              <button class="mini-pill" data-ctx="131072">128K</button>
+            </div>
+            <input type="number" id="ctx-limit-input" min="1024" max="262144" step="1024" value="16384" />
+
+            <div class="field-row" style="margin-top:6px;">
+              <label for="gpu-offload-input" class="sub-label">GPU слои (-ngl)</label>
+              <input type="text" id="gpu-offload-input" class="tiny-input" placeholder="auto / all / 24" value="auto" />
+            </div>
+
+            <div class="field-row" style="margin-top:4px;">
+              <label for="kv-cache-select" class="sub-label">KV-кэш (экономия VRAM)</label>
+              <select id="kv-cache-select" class="tiny-select">
+                <option value="q8_0" selected>q8_0 (баланс)</option>
+                <option value="f16">f16 (макс. кач.)</option>
+                <option value="q4_0">q4_0 (макс. ctx)</option>
+              </select>
+            </div>
+
+            <div class="field-row toggle-row" style="margin-top:4px;">
+              <label for="flash-attn-toggle" class="sub-label">Flash Attention (CUDA)</label>
+              <input type="checkbox" id="flash-attn-toggle" checked />
+            </div>
+
+            <button id="btn-load-model" class="full-btn accent" style="margin-top:8px;">Загрузить модель с этими параметрами</button>
+            <div id="load-status" class="load-status"></div>
+          </div>
+
+          <div class="section">
+            <div class="field-row">
+              <label class="sec-label" for="param-temp">Temperature</label>
+              <span class="val-badge" id="val-temp">0.70</span>
+            </div>
+            <input type="range" id="param-temp" min="0" max="2" step="0.05" value="0.7" />
+          </div>
+
+          <div class="section">
+            <div class="field-row">
+              <label class="sec-label" for="param-topp">Top-P</label>
+              <span class="val-badge" id="val-topp">0.95</span>
+            </div>
+            <input type="range" id="param-topp" min="0.05" max="1" step="0.01" value="0.95" />
+          </div>
+
+          <div class="section">
+            <div class="field-row">
+              <label class="sec-label" for="param-topk">Top-K</label>
+              <span class="val-badge" id="val-topk">40</span>
+            </div>
+            <input type="range" id="param-topk" min="0" max="100" step="1" value="40" />
+          </div>
+
+          <div class="section">
+            <div class="field-row">
+              <label class="sec-label" for="param-rep">Repeat Penalty</label>
+              <span class="val-badge" id="val-rep">1.05</span>
+            </div>
+            <input type="range" id="param-rep" min="1" max="1.6" step="0.01" value="1.05" />
+          </div>
+
+          <div class="section">
+            <div class="field-row">
+              <label class="sec-label" for="param-maxtokens">Макс. токенов ответа</label>
+              <span class="val-badge" id="val-maxtokens">Авто</span>
+            </div>
+            <input type="number" id="param-maxtokens" min="0" max="65536" step="256" value="0" placeholder="0 = без лимита" />
+          </div>
+
+          <div class="section">
+            <label class="sec-label">Папки с GGUF-моделями</label>
+            <div id="model-dirs-list" class="dirs-list"></div>
+            <div class="field-row gap">
+              <input type="text" id="new-model-dir" placeholder="C:\путь\к\папке\gguf" />
+              <button id="btn-add-dir" class="pill-btn">+</button>
+            </div>
+          </div>
+
+          <div class="section">
+            <button id="btn-export-md" class="full-btn subtle">Экспорт чата в Markdown</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- TG Script Live Log Modal -->
+  <div id="tg-log-modal" class="modal-backdrop hidden">
+    <div class="modal-card glass">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="dot" id="tg-modal-dot"></span>
+          <span id="tg-modal-title">Лог скрипта</span>
+        </div>
+        <div class="field-row gap">
+          <button id="btn-tg-modal-toggle" class="pill-btn accent">Запустить</button>
+          <button id="btn-tg-modal-close" class="icon-btn small">✕</button>
+        </div>
+      </div>
+      <div id="tg-modal-logs" class="logs-box modal-logs-box"></div>
+    </div>
+  </div>
+
+  <!-- Model Store Quantization Picker Modal -->
+  <div id="store-modal" class="modal-backdrop hidden">
+    <div class="modal-card store-modal-card glass">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <svg class="ui-ico"><use href="#ico-box"/></svg>
+          <span id="store-modal-title">Выбор квантизации GGUF</span>
+        </div>
+        <div class="field-row gap">
+          <a id="store-modal-hf-link" class="pill-btn small-pad" href="#" target="_blank" rel="noopener">↗ Hugging Face</a>
+          <button id="btn-store-modal-close" class="icon-btn small">✕</button>
+        </div>
+      </div>
+      <div id="store-modal-mmproj" class="store-mmproj-bar hidden"></div>
+      <div id="store-modal-body" class="store-variants-list">
+        <div class="store-empty">Загрузка списка GGUF-файлов...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Image Lightbox -->
+  <div id="img-lightbox" class="modal-backdrop hidden">
+    <div class="lightbox-card">
+      <img id="lightbox-img" src="" alt="preview" />
+      <div class="lightbox-bar glass">
+        <span id="lightbox-caption" class="lightbox-caption"></span>
+        <div class="field-row gap">
+          <button id="btn-lightbox-delete" class="pill-btn danger-pill small-pad hidden" title="Удалить это изображение с диска"><svg class="ui-ico xs"><use href="#ico-trash"/></svg><span>Удалить</span></button>
+          <a id="lightbox-open" class="pill-btn small-pad" href="#" target="_blank" rel="noopener">Открыть оригинал</a>
+          <button id="btn-lightbox-close" class="pill-btn accent small-pad">Закрыть</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast container -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="eye.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
