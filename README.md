@@ -15,7 +15,7 @@
 
 ---
 
-<!-- Drop eye_studio_edit.mp4 into GitHub's README editor to embed the auto-playing presentation video right here -->
+https://github.com/user-attachments/assets/c84c4700-b76d-4c5c-ad3e-7ca930a84e6b
 
 ## Highlights
 
