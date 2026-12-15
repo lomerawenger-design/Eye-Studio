@@ -10,7 +10,8 @@
 #>
 param(
     [ValidateSet("auto", "cuda", "vulkan", "cpu")]
-    [string]$Backend = "auto"
+    [string]$Backend = "auto",
+    [switch]$DryRun
 )
 
 $ErrorActionPreference = "Stop"
@@ -21,36 +22,62 @@ New-Item -ItemType Directory -Path $engineDir -Force | Out-Null
 Write-Host ""
 Write-Host "=== Eye Studio :: llama.cpp Engine Installer ===" -ForegroundColor Cyan
 
-if ($Backend -eq "auto") {
+$driverCudaMajor = 0
+if ($Backend -eq "auto" -or $Backend -eq "cuda") {
     $hasNvidia = $false
     try {
         $nvsmi = Get-Command nvidia-smi -ErrorAction SilentlyContinue
         if ($nvsmi) {
-            & nvidia-smi --query-gpu=name --format=csv,noheader 2>$null | Out-Null
-            if ($LASTEXITCODE -eq 0) { $hasNvidia = $true }
+            $smiOut = (& nvidia-smi 2>$null) -join "`n"
+            if ($LASTEXITCODE -eq 0) {
+                $hasNvidia = $true
+                if ($smiOut -match 'CUDA Version:\s*(\d+)\.') {
+                    $driverCudaMajor = [int]$Matches[1]
+                }
+            }
         }
     } catch {}
 
-    if ($hasNvidia) {
-        Write-Host "NVIDIA GPU detected -> selecting CUDA backend." -ForegroundColor Green
-        $Backend = "cuda"
-    } else {
-        Write-Host "No NVIDIA GPU detected -> selecting Vulkan backend (works on AMD/Intel/NVIDIA)." -ForegroundColor Yellow
-        $Backend = "vulkan"
+    if ($Backend -eq "auto") {
+        if ($hasNvidia) {
+            Write-Host "NVIDIA GPU detected (CUDA $driverCudaMajor.x driver) -> selecting CUDA backend." -ForegroundColor Green
+            $Backend = "cuda"
+        } else {
+            Write-Host "No NVIDIA GPU detected -> selecting Vulkan backend (works on AMD/Intel/NVIDIA)." -ForegroundColor Yellow
+            $Backend = "vulkan"
+        }
     }
 }
 
-Write-Host "Fetching latest ggml-org/llama.cpp release metadata..."
-$release = Invoke-RestMethod -Uri "https://api.github.com/repos/ggml-org/llama.cpp/releases/latest" -Headers @{ "User-Agent" = "EyeStudio-Installer" } -TimeoutSec 20
+Write-Host "Fetching latest Windows binary release from ggml-org/llama.cpp..."
+$releases = Invoke-RestMethod -Uri "https://api.github.com/repos/ggml-org/llama.cpp/releases?per_page=15" -Headers @{ "User-Agent" = "EyeStudio-Installer" } -TimeoutSec 20
+
+$release = $null
+foreach ($rel in $releases) {
+    $hasWin = $rel.assets | Where-Object { $_.name -match '^llama-.*-bin-win-(cuda-.*|vulkan|cpu)-x64\.zip$' } | Select-Object -First 1
+    if ($hasWin) {
+        $release = $rel
+        break
+    }
+}
+if (-not $release) {
+    throw "Could not find a Windows binary release in the latest ggml-org/llama.cpp releases."
+}
+
 $assets = $release.assets
-Write-Host "Latest build: $($release.tag_name)" -ForegroundColor Cyan
+Write-Host "Found binary build: $($release.tag_name)" -ForegroundColor Cyan
 
 $mainAsset = $null
 $cudartAsset = $null
 
 if ($Backend -eq "cuda") {
-    # Prefer newest CUDA 12.4+ / 13.x Windows x64 build
-    $mainAsset = $assets | Where-Object { $_.name -match '^llama-.*-bin-win-cuda-.*-x64\.zip$' } | Sort-Object name -Descending | Select-Object -First 1
+    $cudaAssets = $assets | Where-Object { $_.name -match '^llama-.*-bin-win-cuda-([\d.]+)-x64\.zip$' }
+    if ($driverCudaMajor -ge 13) {
+        $mainAsset = $cudaAssets | Sort-Object name -Descending | Select-Object -First 1
+    } else {
+        $mainAsset = $cudaAssets | Where-Object { $_.name -match 'cuda-12\.' } | Sort-Object name -Descending | Select-Object -First 1
+        if (-not $mainAsset) { $mainAsset = $cudaAssets | Sort-Object name | Select-Object -First 1 }
+    }
     if ($mainAsset -and $mainAsset.name -match 'cuda-([\d.]+)-x64') {
         $cuVer = $Matches[1]
         $cudartAsset = $assets | Where-Object { $_.name -like "cudart-llama-bin-win-cuda-$cuVer-x64.zip" } | Select-Object -First 1
@@ -65,13 +92,20 @@ if (-not $mainAsset) {
     throw "Could not find a matching Windows $Backend asset in release $($release.tag_name)."
 }
 
+$toDownload = @($mainAsset)
+if ($cudartAsset) { $toDownload += $cudartAsset }
+
+if ($DryRun) {
+    foreach ($a in $toDownload) {
+        Write-Host "[DryRun] Would download: $($a.name) ($([math]::Round($a.size/1MB,1)) MB)" -ForegroundColor Green
+    }
+    exit 0
+}
+
 $tmpDir = Join-Path $env:TEMP ("eyestudio_engine_" + [guid]::NewGuid().ToString("N").Substring(0, 8))
 New-Item -ItemType Directory -Path $tmpDir -Force | Out-Null
 
 try {
-    $toDownload = @($mainAsset)
-    if ($cudartAsset) { $toDownload += $cudartAsset }
-
     foreach ($a in $toDownload) {
         $zipPath = Join-Path $tmpDir $a.name
         $mb = [math]::Round($a.size / 1MB, 1)
